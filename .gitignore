@@ -1,0 +1,20 @@
+# Root-level leftovers
+/node_modules/
+/package.json
+/package-lock.json
+/src/
+
+# API environment and dependencies
+/api/node_modules/
+/api/dist/
+/api/.env
+/api/.env.*
+!/api/.env.example
+
+# Generated files
+/api/src/generated/
+/api/generated/
+
+# Logs and coverage
+*.log
+/api/coverage/
