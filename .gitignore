@@ -18,3 +18,8 @@
 # Logs and coverage
 *.log
 /api/coverage/
+
+# Client environment files
+/client/.env
+/client/.env.*
+!/client/.env.example
