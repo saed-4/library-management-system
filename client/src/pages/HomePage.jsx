@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api from '../services/api.js';
 import BookGrid from '../components/BookGrid.jsx';
 import SearchBar from '../components/SearchBar.jsx';
+import Navbar from '../components/Navbar.jsx';
 
 function HomePage() {
   const [search, setSearch] = useState('');
@@ -29,14 +30,7 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-blue-950 text-white shadow-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <h1 className="text-2xl font-bold tracking-wide">BookShelf</h1>
-          <span className="text-sm text-blue-200">
-            Your Library, Your World
-          </span>
-        </div>
-      </header>
+      <Navbar />
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         <section className="mb-10">
@@ -70,6 +64,7 @@ function HomePage() {
               className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-700 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             >
               <option value="">All genres</option>
+
               {genres.map((genre) => (
                 <option key={genre.id} value={genre.id}>
                   {genre.name}
@@ -95,7 +90,11 @@ function HomePage() {
           </div>
         </section>
 
-        <BookGrid genreId={genreId} search={search} sortBy={sortBy} />
+        <BookGrid
+          genreId={genreId}
+          search={search}
+          sortBy={sortBy}
+        />
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
