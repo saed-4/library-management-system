@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -34,96 +35,59 @@ async function main() {
     create: { name: 'Technology' },
   });
 
-  // Remove previously seeded books
-  await prisma.book.deleteMany();
+  // Create the original 15 books only if they do not already exist
+  const books = [
+    { title: 'The Hobbit', author: 'J.R.R. Tolkien', genreId: fiction.id },
+    { title: '1984', author: 'George Orwell', genreId: fiction.id },
+    { title: 'Pride and Prejudice', author: 'Jane Austen', genreId: fiction.id },
+    { title: 'Things Fall Apart', author: 'Chinua Achebe', genreId: fiction.id },
+    { title: 'A Brief History of Time', author: 'Stephen Hawking', genreId: science.id },
+    { title: 'The Selfish Gene', author: 'Richard Dawkins', genreId: science.id },
+    { title: 'Cosmos', author: 'Carl Sagan', genreId: science.id },
+    { title: 'Silent Spring', author: 'Rachel Carson', genreId: science.id },
+    { title: 'The Guns of August', author: 'Barbara Tuchman', genreId: history.id },
+    { title: 'Sapiens', author: 'Yuval Noah Harari', genreId: history.id },
+    { title: 'The Silk Roads', author: 'Peter Frankopan', genreId: history.id },
+    { title: 'Clean Code', author: 'Robert C. Martin', genreId: technology.id },
+    { title: 'The Innovators', author: 'Walter Isaacson', genreId: technology.id },
+    { title: 'Code', author: 'Charles Petzold', genreId: technology.id },
+    { title: 'The Pragmatic Programmer', author: 'Andrew Hunt and David Thomas', genreId: technology.id },
+  ];
 
-  // Insert 15 books across the four genres
-  await prisma.book.createMany({
-    data: [
-      // Fiction
-      {
-        title: 'The Hobbit',
-        author: 'J.R.R. Tolkien',
-        genreId: fiction.id,
-      },
-      {
-        title: '1984',
-        author: 'George Orwell',
-        genreId: fiction.id,
-      },
-      {
-        title: 'Pride and Prejudice',
-        author: 'Jane Austen',
-        genreId: fiction.id,
-      },
-      {
-        title: 'Things Fall Apart',
-        author: 'Chinua Achebe',
-        genreId: fiction.id,
-      },
+  for (const book of books) {
+    const existing = await prisma.book.findFirst({
+      where: { title: book.title },
+    });
 
-      // Science
-      {
-        title: 'A Brief History of Time',
-        author: 'Stephen Hawking',
-        genreId: science.id,
-      },
-      {
-        title: 'The Selfish Gene',
-        author: 'Richard Dawkins',
-        genreId: science.id,
-      },
-      {
-        title: 'Cosmos',
-        author: 'Carl Sagan',
-        genreId: science.id,
-      },
-      {
-        title: 'Silent Spring',
-        author: 'Rachel Carson',
-        genreId: science.id,
-      },
+    if (!existing) {
+      await prisma.book.create({
+        data: {
+          ...book,
+          isbn: `SEED-${book.title.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()}`,
+          totalCopies: 1,
+        },
+      });
+    }
+  }
 
-      // History
-      {
-        title: 'The Guns of August',
-        author: 'Barbara Tuchman',
-        genreId: history.id,
-      },
-      {
-        title: 'Sapiens',
-        author: 'Yuval Noah Harari',
-        genreId: history.id,
-      },
-      {
-        title: 'The Silk Roads',
-        author: 'Peter Frankopan',
-        genreId: history.id,
-      },
+  // Create study spaces without duplicating existing ones
+  const spaces = [
+    { name: 'Study Room A', capacity: 4 },
+    { name: 'Study Room B', capacity: 6 },
+    { name: 'Discussion Room', capacity: 10 },
+  ];
 
-      // Technology
-      {
-        title: 'Clean Code',
-        author: 'Robert C. Martin',
-        genreId: technology.id,
-      },
-      {
-        title: 'The Innovators',
-        author: 'Walter Isaacson',
-        genreId: technology.id,
-      },
-      {
-        title: 'Code',
-        author: 'Charles Petzold',
-        genreId: technology.id,
-      },
-      {
-        title: 'The Pragmatic Programmer',
-        author: 'Andrew Hunt and David Thomas',
-        genreId: technology.id,
-      },
-    ],
-  });
+  for (const space of spaces) {
+    const existing = await prisma.space.findFirst({
+      where: { name: space.name },
+    });
+
+    if (!existing) {
+      await prisma.space.create({
+        data: space,
+      });
+    }
+  }
 
   console.log('Database seeded successfully!');
 }
